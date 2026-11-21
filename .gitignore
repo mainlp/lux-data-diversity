@@ -24,6 +24,12 @@ checkpoints/
 wandb/
 *.log
 nohup.out
+# fine-tuning: local settings and generated sweep files
+.env
+outputs/
+sweep_ids/
+sweep_logs/
+finetuning/sweep_configs/*.yaml
 
 # python / editors
 __pycache__/
