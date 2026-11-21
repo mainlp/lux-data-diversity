@@ -1,0 +1,36 @@
+program: finetune.py
+method: grid
+
+metric:
+  name: f1_mean
+  goal: maximize
+
+# copied values from NER sweep as a starting point
+parameters:
+  model_name:
+    value: "{MODEL_NAME}"
+
+  task:
+    value: "pos"
+
+  batch_size:
+    value: 8
+
+  learning_rate:
+    values: [8e-5, 1e-4]
+
+  num_epochs:
+    values: [5, 7]
+
+  weight_decay:
+    values: [0.0, 0.01]
+
+  warmup_ratio:
+    values: [0.0, 0.1]
+
+
+command:
+  - ${env}
+  - python
+  - ${program}
+  - ${args}

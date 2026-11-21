@@ -1,0 +1,39 @@
+program: finetune.py
+method: grid
+
+metric:
+  name: f1_mean
+  goal: maximize
+
+parameters:
+  model_name:
+    value: "{MODEL_NAME}"
+
+  task:
+    value: "rte"
+
+
+  batch_size:
+    values: [8, 16]
+
+  # shift range upwards as ltzGlue sweep favored higher values but keep 5e-5 for mini
+  learning_rate:
+    values: [5e-5, 8e-5, 1e-4]
+
+  num_epochs:
+    values: [5, 7]
+
+  # select one to keep reasonable
+  weight_decay:
+    value: 0.01
+
+  # select one to keep reasonable
+  warmup_ratio:
+    value: 0.1
+
+
+command:
+  - ${env}
+  - python
+  - ${program}
+  - ${args}
