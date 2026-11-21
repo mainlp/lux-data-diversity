@@ -1,0 +1,91 @@
+# Pretraining
+
+We pretrain ModernBERT-style encoders following the [Ettin](https://github.com/jhu-clsp/ettin-encoder-vs-decoder) recipe in two sizes (`mini`, `base`) and five data settings.
+Released models:
+
+| Model | Setting | Configs |
+|---|---|---|
+| [LUNI](https://huggingface.co/collections/instilux/luni): `instilux/luni-mini`, `instilux/luni-base` | `luni` | `configs/{mini,base}/encoder_{mini,base}_luni.yaml` |
+| [LTZ-E1](https://huggingface.co/collections/instilux/ltz-e1): `instilux/ltz-e1-mini`, `instilux/ltz-e1-base` | `ltz-e1` | `configs/{mini,base}/encoder_{mini,base}_ltz-e1.yaml` |
+
+> **Data:** the pretraining corpora cannot be released. This folder documents exactly how they were processed and how the models were trained, so you can run the pipeline on your own data.
+
+## Settings
+
+Model variant names follow the paper; the run name is `encoder_<size>_<setting>`.
+
+| Model Variant | Dataset (`$LUX_DATA_DIR/<dataset>.txt`) | Tokenizer |
+|---|---|---|
+| `luni` | `union` | `union-tokenizer` |
+| `diverse` | `half-diverse` | `union-tokenizer` |
+| `para` | `half-para` | `union-tokenizer` |
+| `vanilla` | `original` | `union-tokenizer` |
+| `ltz-e1` | `original` | `original-tokenizer` |
+
+Datasets:
+- `original`: the unchanged pretraining data (11.7M sequences).
+- `union`: each data source plus its standardised or destandardised variant (23.4M sequences, i.e. 2× `original`).
+- `half-para`: `union` subsampled to 11.7M sequences, keeping parallel standard/non-standard sequence pairs.
+- `half-diverse`: `union` subsampled to 11.7M sequences, keeping each sequence only once, i.e. no alignment between standard and non-standard sequences.
+
+There are two tokenizers, both byte-level BPE with a vocabulary of 50,368 and `min_freq=2`:
+- `union-tokenizer`: trained on `union` and used by `luni`, `diverse`, `para` and `vanilla`;
+- `original-tokenizer`: trained on `original` and used by `ltz-e1` only.
+
+`vanilla` and `ltz-e1` are therefore trained on the same data and differ only in the tokenizer.
+
+Both tokenizers have the same special-token IDs: `[CLS]`=0, `[SEP]`=1, `[PAD]`=2, `[MASK]`=3, `[UNK]`=4.
+
+## Known quirks
+
+These are documented so the released checkpoints can be reproduced exactly; the configs are left as they were used.
+
+**Tokenizer: `[CLS]` is prepended, but no `[SEP]` is appended.** `train_tokenizer.py` defines a `[CLS] … [SEP]` post-processing template, but the tokenizer config (copied from Ettin's shared encoder/decoder tokenizer) loads as `GPTNeoXTokenizerFast` with `add_bos_token: true`, which replaces that template. Encoded sequences are therefore `[CLS] tok_1 … tok_n` with no end marker, during pretraining and in the released models. The config also contains `"is_causal": true`, inherited from Ettin; it has no effect on the encoders.
+
+**`pad_token_id` during pretraining was 0 (= `[CLS]`).** The configs do not set `pad_token_id`, so FlexBERT inherits `pad_token_id=0` from the `bert-base-uncased` base config, while the tokenizer's `[PAD]` is 2. During pretraining this value is only used as the `padding_idx` of the input embedding (actual padding and attention masks use the tokenizer's `[PAD]`=2 and are correct). Consequently the `[CLS]` row of the embedding matrix receives no gradient from its use as an input token. Because input and output embeddings are tied, it is still updated through the MLM output layer, but its input vector is not trained for its input role. All other tokens are unaffected, and the transformer layers still compute a fully contextual `[CLS]` representation. All ten runs share this setting, so comparisons between settings are not affected. In the released Hugging Face models, `pad_token_id` (and the other special-token IDs) are set correctly from the tokenizer (`pad_token_id=2`); the weights are unchanged.
+
+Model sizes (all other hyperparameters are shared; see `configs/`):
+
+| | layers | hidden | intermediate | heads | peak LR | weight decay |
+|---|---|---|---|---|---|---|
+| mini | 19 | 512 | 768 | 8 | 3e-3 | 3e-4 |
+| base | 22 | 768 | 1152 | 12 | 8e-4 | 1e-5 |
+
+Shared settings: 30% MLM masking (15% for evaluation), sequence length 1,024, global batch size 1,024, 10 epochs, warmup-stable-decay schedule (500 batches of warmup and 500 of decay, decaying to 0.02× the peak LR), StableAdamW, bf16, seed 21.
+
+These differ from the original Ettin configs only in data and tokenizer paths, run names, schedule and duration (`t_warmup`, `t_decay`, `max_duration`, epoch-based checkpointing), batch size (1,024 instead of 4,608, no batch-size warmup), and evaluation interval.
+
+## Setup
+
+Training code is [bert24](https://github.com/orionw/bert24) (Apache-2.0) at commit `9ca0df4b8b2a3256047cbf187831bb1c13861a73`, with a small compatibility patch for newer library versions:
+
+```bash
+git clone https://github.com/orionw/bert24.git && cd bert24
+git checkout 9ca0df4b8b2a3256047cbf187831bb1c13861a73
+git apply /path/to/lux-data-diversity/pretraining/bert24.patch
+pip install -r /path/to/lux-data-diversity/pretraining/requirements.txt
+```
+
+The patch (`bert24.patch`):
+- disables passing `fsdp_config` to the Composer `Trainer` (removed in newer Composer),
+- uses `tokenizer.pad_token` instead of the private `_pad_token` (newer `transformers`),
+- loads checkpoints with `composer.utils.safe_torch_load` (newer `torch` defaults to `weights_only=True`).
+
+Set the paths used by the configs and scripts:
+
+```bash
+export BERT24_DIR=/path/to/bert24
+export LUX_DATA_DIR=/path/to/data      # holds <dataset>.txt, tokenizers, mds_data/
+export LUX_RUNS_DIR=/path/to/runs      # checkpoints are written to $LUX_RUNS_DIR/<run_name>
+export WANDB_PROJECT=luni              # optional; WANDB_ENTITY is optional too
+```
+
+## Pipeline
+
+```bash
+bash scripts/train_tokenizers.sh                 # 1. tokenizers
+bash scripts/prepare_data.sh                     # 2. text -> MDS (first 1,024 lines = validation split)
+bash scripts/train_encoder.sh mini luni          # 3. pretrain (repeat for each size × setting)
+```
+
+**Input format and shuffling.** Each `<dataset>.txt` holds one sequence per line and **must already be shuffled** at the line level. `text_to_mds.py` does not shuffle: it keeps the file order and uses the first 1,024 non-empty lines as the validation split, so an unshuffled file gives a validation set drawn from a single source. During training the train split is shuffled again by the data loader (`shuffle: true`, `shuffle_seed: 21`).
