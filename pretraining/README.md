@@ -8,7 +8,40 @@ Released models:
 | [LUNI](https://huggingface.co/collections/instilux/luni): `instilux/luni-mini`, `instilux/luni-base` | `luni` | `configs/{mini,base}/encoder_{mini,base}_luni.yaml` |
 | [LTZ-E1](https://huggingface.co/collections/instilux/ltz-e1): `instilux/ltz-e1-mini`, `instilux/ltz-e1-base` | `ltz-e1` | `configs/{mini,base}/encoder_{mini,base}_ltz-e1.yaml` |
 
-> **Data:** the pretraining corpora cannot be released. This folder documents exactly how they were processed and how the models were trained, so you can run the pipeline on your own data.
+The released weights are the **final checkpoint** of each run (end of epoch 10, after the learning-rate decay). This is also the checkpoint with the highest validation masked-token accuracy.
+
+> **Data:** the pretraining corpora cannot be released. This folder documents how they were built and processed and how the models were trained, so you can run the pipeline on your own data. See [Data](#data).
+
+## Data
+
+### Sources
+
+The pretraining data follows the ltzGLUE pretraining corpus (Plum et al., 2026) and combines several Luxembourgish sources. A large part is provided by [RTL](https://rtl.lu), the main Luxembourgish news broadcaster. Sources are grouped by whether they follow the orthographic standard:
+
+- **standard:** radio interview transcriptions (Radio), news articles 2008–2024 (News), 1M sentences from the Leipzig Collection excluding RTL (Web), a full crawl of Luxembourgish Wikipedia up to October 2023 (Wikipedia), example sentences from the [Luxembourgish Online Dictionary](https://lod.lu) retrieved in March 2024 (LOD), podcast transcriptions (Podcasts), and speeches and debates from the Chambre des Députés (Chamber);
+- **non-standard:** user comments from RTL's comment sections (Comments) and the *Luxusbuerg* web chat (Webchat), which are written largely "as you speak" and contain a lot of orthographic variation.
+
+Sentences with fewer than three whitespace-separated words are discarded. This leaves 11.7M sentences (about 287.1M tokens). This is the `original` dataset.
+
+### Adding and removing variation
+
+Every sentence is also given a counterpart in the other orthographic register, using the tools of Lutgen et al. (2025):
+
+- **Normalisation** (non-standard → standard) uses [spellux](https://github.com/questoph/spellux) (Purschke, 2020). This multi-stage pipeline combines a word embedding model, a correction dictionary, a tf-idf matrix and the Norvig spelling corrector.
+- **Destandardisation** (standard → non-standard) uses the algorithm of Lutgen et al. (2025), based on variant data from [Spellchecker.lu](https://spellchecker.lu). Each word whose lemma is in the variant dictionary is replaced, sequentially, by a spelling variant sampled according to the variant's frequency of use.
+
+Standard sources are destandardised and non-standard sources are normalised. This gives one aligned counterpart per `original` sentence.
+
+### Datasets
+
+| Dataset | Size | Content |
+|---|---|---|
+| `original` | 11.7M | the unchanged sentences |
+| `union` | 23.4M | every `original` sentence plus its normalised or destandardised counterpart |
+| `half-para` | 11.7M | a random half of the `original` sentences, each with both versions (≈5.85M parallel pairs) |
+| `half-diverse` | 11.7M | every `original` sentence exactly once, in a randomly chosen version (original or counterpart), so there are no aligned pairs |
+
+All datasets are shuffled at the sentence level before tokenizer training and MDS conversion (see [Pipeline](#pipeline)). The original scripts for building `union` and for subsampling and shuffling were not kept, so no seeds can be given. The steps above follow directly from the descriptions.
 
 ## Settings
 
@@ -21,12 +54,6 @@ Model variant names follow the paper; the run name is `encoder_<size>_<setting>`
 | `para` | `half-para` | `union-tokenizer` |
 | `vanilla` | `original` | `union-tokenizer` |
 | `ltz-e1` | `original` | `original-tokenizer` |
-
-Datasets:
-- `original`: the unchanged pretraining data (11.7M sequences).
-- `union`: each data source plus its standardised or destandardised variant (23.4M sequences, i.e. 2× `original`).
-- `half-para`: `union` subsampled to 11.7M sequences, keeping parallel standard/non-standard sequence pairs.
-- `half-diverse`: `union` subsampled to 11.7M sequences, keeping each sequence only once, i.e. no alignment between standard and non-standard sequences.
 
 There are two tokenizers, both byte-level BPE with a vocabulary of 50,368 and `min_freq=2`:
 - `union-tokenizer`: trained on `union` and used by `luni`, `diverse`, `para` and `vanilla`;
@@ -92,6 +119,9 @@ The configs log to Weights & Biases, and `WANDB_ENTITY` must be set. With `autor
 bash scripts/train_tokenizers.sh                 # 1. tokenizers
 bash scripts/prepare_data.sh                     # 2. text -> MDS (first 1,024 lines = validation split)
 bash scripts/train_encoder.sh mini luni          # 3. pretrain (repeat for each size × setting)
+bash scripts/convert_encoder.sh mini luni        # 4. final checkpoint -> Hugging Face (ModernBertForMaskedLM)
 ```
+
+**Conversion to Hugging Face.** `convert_encoder.sh` converts `latest-rank0.pt` (the final checkpoint; pass a different path as the third argument if needed) to `$LUX_RUNS_DIR/<run_name>/huggingface/`. `convert_to_hf.py` starts from the matching Ettin config (`jhu-clsp/ettin-encoder-68m` for mini, `-150m` for base), and takes the vocabulary size and special-token IDs from the run's tokenizer, so `pad_token_id` is 2 (see *Known quirks*).
 
 **Input format and shuffling.** Each `<dataset>.txt` holds one sequence per line and **must already be shuffled** at the line level. `text_to_mds.py` does not shuffle: it keeps the file order and uses the first 1,024 non-empty lines as the validation split, so an unshuffled file gives a validation set drawn from a single source. During training the train split is shuffled again by the data loader (`shuffle: true`, `shuffle_seed: 21`).
