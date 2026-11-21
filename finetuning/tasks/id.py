@@ -2,9 +2,9 @@ from typing import Dict, Any, List
 from .sequence import SequenceClassificationTask
 
 
-class SIDTask(SequenceClassificationTask):
+class IDTask(SequenceClassificationTask):
     """
-    Intent classification for SID (cross-lingual: trained on German projected
+    Intent detection (ID) (cross-lingual: trained on German projected
     data, validated/tested on Luxembourgish).
 
     Dataset fields (JSON):
@@ -12,14 +12,14 @@ class SIDTask(SequenceClassificationTask):
       - label: str (intent)
     """
 
-    TASK_NAME = "sid"
+    TASK_NAME = "id"
     DATA_FILES = {
-        "train": "sid/de.projectedTrain.json",
-        "validation": "sid/lb.valid.json",
-        "test": "sid/lb.test.json",
+        "train": "id/de.projectedTrain.json",
+        "validation": "id/lb.valid.json",
+        "test": "id/lb.test.json",
     }
     DESTAND_FILES = {
-        "test": "sid/destand/lb.test.json",
+        "test": "id/destand/lb.test.json",
     }
 
     TRAINING_OVERRIDES: Dict[str, Any] = {}
@@ -43,5 +43,5 @@ class SIDTask(SequenceClassificationTask):
         return tokenized
 
 
-def build_task() -> SIDTask:
-    return SIDTask()
+def build_task() -> IDTask:
+    return IDTask()

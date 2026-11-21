@@ -10,7 +10,7 @@ parameters:
     value: "{MODEL_NAME}"
 
   task:
-    value: "sid"
+    value: "id"
 
   batch_size:
     value: 8
