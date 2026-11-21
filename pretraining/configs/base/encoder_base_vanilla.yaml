@@ -146,7 +146,7 @@ callbacks:
 loggers:
   wandb:
     project: ${oc.env:WANDB_PROJECT,luni}
-    entity: ${oc.env:WANDB_ENTITY,null}
+    entity: ${oc.env:WANDB_ENTITY}
 
 # Checkpoint to local filesystem or remote object store
 save_interval: 1ep

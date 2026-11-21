@@ -5,6 +5,7 @@ set -euo pipefail
 SIZE="${1:?size: mini|base}"
 SETTING="${2:?setting: luni|diverse|para|ltz-e1|vanilla}"
 : "${BERT24_DIR:?set BERT24_DIR}" "${LUX_DATA_DIR:?set LUX_DATA_DIR}" "${LUX_RUNS_DIR:?set LUX_RUNS_DIR}"
+: "${WANDB_ENTITY:?set WANDB_ENTITY (any name works with WANDB_MODE=offline; see README)}"
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 RUN_NAME="encoder_${SIZE}_${SETTING}"

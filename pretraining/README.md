@@ -64,7 +64,10 @@ git clone https://github.com/orionw/bert24.git && cd bert24
 git checkout 9ca0df4b8b2a3256047cbf187831bb1c13861a73
 git apply /path/to/lux-data-diversity/pretraining/bert24.patch
 pip install -r /path/to/lux-data-diversity/pretraining/requirements.txt
+pip install <flash-attn wheel URL from requirements.txt>
 ```
+
+`requirements.txt` pins the exact versions used for the runs. Composer's `[nlp]` extra is not used because it caps `transformers<4.54`, while the runs used `transformers==4.57.0`. That release has since been yanked on PyPI, but the exact pin still installs.
 
 The patch (`bert24.patch`):
 - disables passing `fsdp_config` to the Composer `Trainer` (removed in newer Composer),
@@ -77,8 +80,11 @@ Set the paths used by the configs and scripts:
 export BERT24_DIR=/path/to/bert24
 export LUX_DATA_DIR=/path/to/data      # holds <dataset>.txt, tokenizers, mds_data/
 export LUX_RUNS_DIR=/path/to/runs      # checkpoints are written to $LUX_RUNS_DIR/<run_name>
-export WANDB_PROJECT=luni              # optional; WANDB_ENTITY is optional too
+export WANDB_ENTITY=<your-wandb-entity> # required (see below)
+export WANDB_PROJECT=luni              # optional, defaults to "luni"
 ```
+
+The configs log to Weights & Biases, and `WANDB_ENTITY` must be set. With `autoresume: true`, Composer looks for a checkpoint through the W&B logger on a fresh start and fails if no entity is configured. To train without a W&B account, set `WANDB_MODE=offline` and any entity name. Extra `key=value` arguments to `train_encoder.sh` are passed on to `main.py` as config overrides, e.g. `max_duration=20ba` for a quick test.
 
 ## Pipeline
 
