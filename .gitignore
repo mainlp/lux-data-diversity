@@ -1,0 +1,35 @@
+# ---- NEVER COMMIT DATA, TOKENIZERS OR MODELS ----
+# corpora / data
+*.txt
+!requirements*.txt
+*.jsonl
+*.json
+*.csv
+*.tsv
+*.parquet
+*.arrow
+*.mds
+*.zstd
+mds_data/
+data/
+# tokenizers / checkpoints / runs
+*-tokenizer/
+tokenizer.json
+*.pt
+*.bin
+*.safetensors
+*.ckpt
+runs/
+checkpoints/
+wandb/
+*.log
+nohup.out
+
+# python / editors
+__pycache__/
+*.pyc
+.python-version
+.venv/
+.vscode/
+.idea/
+.DS_Store
