@@ -90,15 +90,9 @@ def derive_eval_args(training_args: TrainingArguments, output_dir: str):
     eval_args.output_dir = output_dir
     eval_args.logging_dir = os.path.join(output_dir, "logs")
 
-    # hard-disable training behavior
-    eval_args.do_train = False
-    eval_args.do_eval = True
-    eval_args.do_predict = True
+    # evaluation only: no periodic evaluation, saving or logging to W&B
     eval_args.eval_strategy = "no"
-
-    # safety: disable side effects
     eval_args.save_strategy = "no"
-    eval_args.evaluation_strategy = "no"
     eval_args.load_best_model_at_end = False
     eval_args.report_to = []
 

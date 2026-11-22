@@ -17,7 +17,6 @@ def save_json(obj: Dict[str, Any], path: str):
 
 
 def load_model_and_tokenizer(task, model_name, checkpoint_path, logger):
-    # TODO: handle tokenizer separately, often we need the tokenizer once and to re-init the model multiple times
     logger.info("Loading model and tokenizer")
     model, tokenizer = task.create_model_and_tokenizer(model_name)
 
@@ -129,16 +128,6 @@ def build_trainer(
         TrainerClass = Trainer
 
     return TrainerClass(**trainer_kwargs)
-
-
-def sanitize_model_name(model_name: str) -> str:
-    return (
-        model_name.split("/")[-1]
-        .replace("/", "_")
-        .replace("\\", "_")
-        .replace(":", "_")
-        .replace(" ", "_")
-    )
 
 
 def get_model_base(model_name: str) -> str:

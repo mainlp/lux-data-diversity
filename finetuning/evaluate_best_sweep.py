@@ -4,14 +4,40 @@ import os
 import subprocess
 import sys
 import numpy as np
+import wandb
 from collections import defaultdict
 
-from sweep_helpers import get_best_run_dir
-from utils import get_sweep_dir
+from utils import get_run_dir, get_sweep_dir
 from dotenv import load_dotenv
 
 
 SPLITS = ("train", "validation", "test")
+
+
+def get_best_run(sweep_id, entity, project):
+    """The finished run with the best value of the sweep's metric (f1_mean)."""
+    sweep = wandb.Api().sweep(f"{entity}/{project}/{sweep_id}")
+    metric_name = sweep.config.get("metric", {}).get("name", "f1_mean")
+    goal = sweep.config.get("metric", {}).get("goal", "maximize")
+
+    runs = [
+        run
+        for run in sweep.runs
+        if run.state == "finished" and run.summary.get(metric_name) is not None
+    ]
+    if not runs:
+        raise ValueError(f"No finished runs with '{metric_name}' in sweep {sweep_id}")
+
+    pick = max if goal == "maximize" else min
+    return pick(runs, key=lambda run: run.summary[metric_name])
+
+
+def get_best_run_dir(sweep_id, entity, project, task, model_name):
+    best_run = get_best_run(sweep_id, entity, project)
+    run_dir = get_run_dir(task, model_name, run_id=best_run.id, sweep_id=sweep_id)
+    if not os.path.exists(run_dir):
+        raise FileNotFoundError(f"Best run {best_run.id} not found locally: {run_dir}")
+    return run_dir
 
 
 def evaluate_all_seeds(
@@ -94,7 +120,7 @@ def aggregate_metrics(best_run_dir):
                 values = np.array(list(per_seed.values()), dtype=float)
                 final[variant][split][metric_name] = {
                     "mean": float(values.mean()),
-                    "std": float(values.std()),
+                    "std": float(values.std(ddof=1)),  # sample std over seeds
                     "min": float(values.min()),
                     "max": float(values.max()),
                     "per_seed": per_seed,

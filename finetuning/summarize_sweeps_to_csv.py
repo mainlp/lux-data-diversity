@@ -2,6 +2,7 @@ import argparse
 import csv
 import json
 import os
+import statistics
 
 
 SPLITS = ("train", "validation", "test")
@@ -121,16 +122,8 @@ def main():
             if std_seeds and dest_seeds:
                 common_seeds = set(std_seeds.keys()) & set(dest_seeds.keys())
                 deltas = [std_seeds[s] - dest_seeds[s] for s in sorted(common_seeds)]
-                row[f"{split}_delta_mean"] = sum(deltas) / len(deltas)
-                row[f"{split}_delta_std"] = (
-                    (
-                        sum((x - row[f"{split}_delta_mean"]) ** 2 for x in deltas)
-                        / (len(deltas) - 1)
-                    )
-                    ** 0.5
-                    if len(deltas) > 1
-                    else 0.0
-                )
+                row[f"{split}_delta_mean"] = statistics.mean(deltas)
+                row[f"{split}_delta_std"] = statistics.stdev(deltas)  # sample std
             else:
                 row[f"{split}_delta_mean"] = None
                 row[f"{split}_delta_std"] = None

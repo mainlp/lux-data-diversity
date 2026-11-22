@@ -28,7 +28,7 @@ SEEDS = [42, 123, 456]
 def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--task", type=str, required=False, choices=list(TASK_REGISTRY.keys())
+        "--task", type=str, required=True, choices=list(TASK_REGISTRY.keys())
     )
     parser.add_argument("--model_name", type=str, required=True)
     parser.add_argument("--checkpoint_path", type=str, default=None)
