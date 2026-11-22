@@ -24,7 +24,6 @@ tokenizer_config = {
     "sep_token": "[SEP]",
     "eos_token": "[SEP]",
     "bos_token": "[CLS]",
-    "is_causal": True,
     "tokenizer_class": "GPTNeoXTokenizerFast",
     "model_input_names": ["input_ids", "attention_mask"],
     "unk_token": "[UNK]",
