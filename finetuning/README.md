@@ -67,3 +67,22 @@ python summarize_hyperparams_to_csv.py   # writes sweep_hyperparams.csv (hyperpa
 ```
 
 All standard deviations are sample standard deviations over the 3 seeds; deltas are standard minus destandardized F1, computed per seed.
+
+## Known issue: word-level tokenization for `ner` and `pos`
+
+The token classification tasks (`ner`, `pos`) tokenize pre-split words with `is_split_into_words=True` ([`tasks/token.py`](tasks/token.py)).
+Our models use a byte-level BPE tokenizer with `add_prefix_space=False`, so every word is tokenized as if it had no preceding space, unlike in pretraining:
+
+```
+raw sentence:      Muer Ġreent Ġet Ġam Ġganze ĠLand Ġ.
+pre-split words:   Muer re ent et am gan ze Land .
+```
+
+**The NER and POS results in the paper were produced with this behaviour** and are likely an underestimate for our models.
+WordPiece tokenizers such as LuxemBERT's are not affected; for other tokenizers, compare the two tokenizations yourself.
+The default behaviour is unchanged so that it reproduces the paper.
+To fix it, pass `--word_prefix_space` to `finetune.py` (in a sweep, add `word_prefix_space: {value: true}` under `parameters`).
+This prepends a space to every word except the first, which yields the same token IDs as tokenizing the joined sentence and keeps the labels aligned with the words.
+The setting is saved to `preprocess_args.json` in the run directory, and `eval.py` applies it automatically.
+Setting `add_prefix_space=True` on the tokenizer instead would also add a space before the first word, which differs from pretraining.
+The hyperparameters in `results/sweep_hyperparams.csv` were selected without the fix.

@@ -16,6 +16,26 @@ def save_json(obj: Dict[str, Any], path: str):
         json.dump(obj, f, indent=2, ensure_ascii=False)
 
 
+PREPROCESS_ARGS_FILE = "preprocess_args.json"
+
+
+def str2bool(value: str) -> bool:
+    """For flags that W&B sweeps pass as --flag=True/False."""
+    if value.lower() in ("1", "true", "yes"):
+        return True
+    if value.lower() in ("0", "false", "no"):
+        return False
+    raise ValueError(f"Not a boolean: {value}")
+
+
+def set_word_prefix_space(task, enabled: bool):
+    if not enabled:
+        return
+    if not hasattr(task, "word_prefix_space"):
+        raise ValueError("--word_prefix_space only applies to ner and pos")
+    task.word_prefix_space = True
+
+
 def load_model_and_tokenizer(task, model_name, checkpoint_path, logger):
     logger.info("Loading model and tokenizer")
     model, tokenizer = task.create_model_and_tokenizer(model_name)

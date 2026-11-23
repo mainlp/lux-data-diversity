@@ -14,6 +14,10 @@ from .base import BaseTask
 
 class TokenClassificationTask(BaseTask):
     classification_report = sk_classification_report
+    # prepend a space to every word but the first, so that byte-level BPE
+    # tokenizers with add_prefix_space=False see the words as in running text;
+    # off by default, which reproduces the paper (see finetuning/README.md)
+    word_prefix_space = False
 
     def _setup_labels_impl(self, raw_datasets: DatasetDict):
         """Shared for NER and POS: infer from HF ClassLabel features if present, else from strings."""
@@ -67,9 +71,13 @@ class TokenClassificationTask(BaseTask):
         return true_predictions, true_labels
 
     def preprocess(self, examples, tokenizer):
+        words = examples[self.text_field]
+        if self.word_prefix_space:
+            words = [[w if j == 0 else " " + w for j, w in enumerate(ws)] for ws in words]
+
         # Tokenise with word alignment
         tokenized_inputs = tokenizer(
-            examples[self.text_field],
+            words,
             truncation=True,
             max_length=self.MAX_LENGTH,
             is_split_into_words=True,

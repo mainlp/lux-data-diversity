@@ -17,6 +17,9 @@ from utils import (
     save_json,
     setup_logger,
     get_run_dir,
+    set_word_prefix_space,
+    str2bool,
+    PREPROCESS_ARGS_FILE,
 )
 from constants import GLOBAL_TRAINING_ARGS
 from tasks import TASK_REGISTRY
@@ -40,6 +43,16 @@ def parse_args():
         type=str,
         default=",".join(str(s) for s in SEEDS),
         help="Comma-separated random seeds to use for training.",
+    )
+    parser.add_argument(
+        "--word_prefix_space",
+        type=str2bool,
+        nargs="?",
+        const=True,
+        default=False,
+        help="ner/pos only: prepend a space to every word but the first before "
+        "tokenizing (fixes byte-level BPE tokenizers with add_prefix_space=False; "
+        "off reproduces the paper). eval.py picks the setting up from the run directory.",
     )
 
     # Sweep hyperparameters
@@ -91,6 +104,7 @@ def merge_training_args(
 def train_model(args):
     task_cfg = TASK_REGISTRY[args.task]
     task = task_cfg["build_task"]()
+    set_word_prefix_space(task, args.word_prefix_space)
     training_overrides = task_cfg["training_overrides"]
 
     output_dir = get_run_dir(
@@ -122,6 +136,10 @@ def train_model(args):
     )
     training_args_dict = training_args.to_dict()
     save_json(training_args_dict, os.path.join(output_dir, "training_args.json"))
+    save_json(
+        {"word_prefix_space": args.word_prefix_space},
+        os.path.join(output_dir, PREPROCESS_ARGS_FILE),
+    )
 
     all_f1s = []
 
@@ -192,6 +210,9 @@ def get_sweep_run_name(args) -> str:
 
     if args.warmup_ratio is not None:
         run_name_parts.append(f"wr{args.warmup_ratio}")
+
+    if args.word_prefix_space:
+        run_name_parts.append("wps")
 
     return "-".join(run_name_parts)
 

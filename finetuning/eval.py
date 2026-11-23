@@ -11,6 +11,8 @@ from utils import (
     prepare_datasets,
     save_json,
     setup_logger,
+    set_word_prefix_space,
+    PREPROCESS_ARGS_FILE,
 )
 
 
@@ -137,6 +139,12 @@ def main(args):
     training_args_file = os.path.join(os.path.dirname(output_dir), "training_args.json")
     with open(training_args_file) as f:
         training_args = TrainingArguments(**json.load(f))
+
+    # preprocessing as in training; runs from before the flag existed have no file (= off)
+    preprocess_args_file = os.path.join(os.path.dirname(output_dir), PREPROCESS_ARGS_FILE)
+    if os.path.exists(preprocess_args_file):
+        with open(preprocess_args_file) as f:
+            set_word_prefix_space(task, json.load(f).get("word_prefix_space", False))
 
     eval_args = derive_eval_args(training_args, output_dir)
     logger = setup_logger(os.path.join(output_dir, "eval.log"))
