@@ -27,15 +27,17 @@ def _bold(s, fmt):
 # every value colored here is already a ratio.
 COLOR_MIN = (0xFF, 0xFF, 0xFF)
 COLOR_MAX = (0x57, 0xBB, 0x8A)
+# Losses: white -> red, the red of the delta cells in the destandardised table.
+LOSS_COLOR_MAX = (0xE6, 0x7C, 0x73)
 
 
-def _heat(s, t, fmt):
+def _heat(s, t, fmt, color_max=COLOR_MAX):
     """Prefix a LaTeX cell with a \\cellcolor for strength t in [0, 1]
-    (0 = white, 1 = full green). No-op outside LaTeX or for t=None."""
+    (0 = white, 1 = full color_max). No-op outside LaTeX or for t=None."""
     if fmt != "latex" or t is None:
         return s
     t = max(0.0, min(1.0, t))
-    hex_ = "".join(f"{round(lo + t * (hi - lo)):02X}" for lo, hi in zip(COLOR_MIN, COLOR_MAX))
+    hex_ = "".join(f"{round(lo + t * (hi - lo)):02X}" for lo, hi in zip(COLOR_MIN, color_max))
     return r"\cellcolor[HTML]{" + hex_ + "}" + s
 
 
@@ -142,8 +144,8 @@ def format_pairs_table(counts, fmt="text"):
     """Cell = tasks on which the row model confidently beats the column model
     / tasks compared (from stats.build_summary_matrices), plus Wins (row sum)
     and Losses (column sum). The highest Wins and lowest Losses ratio are
-    bolded. LaTeX cells are shaded green by the won/compared ratio (inverted
-    for Losses, where lower is better)."""
+    bolded. LaTeX cells are shaded white -> green by the won/compared ratio;
+    Losses are shaded white -> red by the lost/compared ratio."""
     best = {
         WINS: _best_in_column(counts, WINS, max),
         LOSSES: _best_in_column(counts, LOSSES, min),
@@ -159,10 +161,7 @@ def format_pairs_table(counts, fmt="text"):
         s = f"{n_confident}/{n_tasks}"
         if b in best and a == best[b]:
             s = _bold(s, fmt)
-        r = _ratio(val)
-        if r is not None and b == LOSSES:
-            r = 1.0 - r
-        return _heat(s, r, fmt)
+        return _heat(s, _ratio(val), fmt, LOSS_COLOR_MAX if b == LOSSES else COLOR_MAX)
 
     rows, cols = list(counts.index), list(counts.columns)
     df = pd.DataFrame({c: [cell(m, c) for m in rows] for c in cols}, index=rows)
