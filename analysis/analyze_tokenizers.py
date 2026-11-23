@@ -1,4 +1,4 @@
-"""Tokenizer fertility on standard forms vs. their spelling variants, and on corpora.
+r"""Tokenizer fertility on standard forms vs. their spelling variants, and on corpora.
 
 For every (standard, variant) pair in the lexicon: fertility (number of
 subword tokens, word encoded with a leading space) of each side and the gap

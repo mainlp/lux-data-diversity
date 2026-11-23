@@ -1,4 +1,4 @@
-"""How much spelling variation each pretraining corpus contains.
+r"""How much spelling variation each pretraining corpus contains.
 
 For every standard form in the lexicon, its equivalence class is
 {standard} + its variants. Per corpus this reports
