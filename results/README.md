@@ -8,6 +8,7 @@ The scripts in [`../analysis/`](../analysis/) read them by default.
 | `sweep_per_seed.csv` | F1 of the best run of every sweep, per task, model, variant (`standard`/`destandard`), split and seed |
 | `sweep_summary.csv` | mean and sample std over the 3 seeds; `delta` = standard − destandardised F1, per seed |
 | `sweep_hyperparams.csv` | hyperparameters of the selected (best) run per task and model |
+| `embedding_alignment.csv` | word-level embedding alignment (recall@1/10, std_recall@1/10 in %) per model and carrier phrase, plus a `mean` row per model averaging the metrics over the three carriers; written by [`../analysis/analyze_embedding_alignment.py`](../analysis/analyze_embedding_alignment.py) |
 | `aso/` | ASO significance results, written by `python significance.py paper` in [`../analysis/`](../analysis/) from `sweep_per_seed.csv` |
 
 Models are `encoder_{mini,base}_<setting>` with settings `luni`, `diverse`, `para`, `vanilla`, `ltz-e1`, plus the baselines `LuxemBERT` and `mmBERT-base`.
