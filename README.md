@@ -10,3 +10,9 @@ The pipeline has three stages:
 [`paper_helpers/`](paper_helpers/) regenerates the paper's LaTeX results and hyperparameter tables.
 
 The pretraining corpora are not released.
+
+## License
+
+This repository is licensed under the [GNU General Public License v3.0](LICENSE).
+The fine-tuning code in [`finetuning/`](finetuning/) is derived from glux, which is licensed under GPL-3.0; the task modules in [`finetuning/tasks/`](finetuning/tasks/) build on code by Alistair Plum.
+Third-party code that is only referenced (bert24 via [`pretraining/bert24.patch`](pretraining/bert24.patch), the ltzGLUE data downloaded by [`finetuning/download_data.sh`](finetuning/download_data.sh)) is not included and remains under its own license.
