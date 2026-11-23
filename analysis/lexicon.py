@@ -4,8 +4,7 @@ The lexicon (not public) is a CSV with one row per observed spelling variant:
   word         the non-standard variant
   replacement  its standard form
   hits         how often the variant was observed
-Only variants with hits > MIN_HITS are used, everywhere (also in
-destandardization/destandardize.py).
+Only variants with hits > MIN_HITS are used, everywhere.
 """
 
 import pandas as pd

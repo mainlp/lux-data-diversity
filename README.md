@@ -4,6 +4,9 @@ The pipeline has three stages:
 
 1. [`pretraining/`](pretraining/): tokenizers, encoder pretraining and conversion to Hugging Face format. The released models are [LUNI](https://huggingface.co/collections/instilux/luni) (`luni` setting) and [LTZ-E1](https://huggingface.co/collections/instilux/ltz-e1) (`ltz-e1` setting).
 2. [`finetuning/`](finetuning/): hyperparameter sweeps and evaluation on the ltzGLUE tasks.
-3. Analysis (to be added).
+3. [`analysis/`](analysis/): significance tests (ASO), and the destandardisation, tokenizer and embedding-alignment analyses.
+
+[`results/`](results/) contains the fine-tuning results reported in the paper (per seed, summarised, and the selected hyperparameters); the analysis scripts read them by default.
+[`paper_helpers/`](paper_helpers/) regenerates the paper's LaTeX results and hyperparameter tables.
 
 The pretraining corpora are not released.
