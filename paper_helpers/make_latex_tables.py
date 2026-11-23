@@ -3,6 +3,7 @@ from sweep_summary.csv.
 
     python make_latex_tables.py ../results/sweep_summary.csv --mode f1
     python make_latex_tables.py ../results/sweep_summary.csv --mode destand
+    python make_latex_tables.py ../results/embedding_alignment.csv --mode alignment
 
 Cells use the paper's macros (\\fonesd, \\Fone, one macro per task and
 setting); define them in the LaTeX preamble.
@@ -281,25 +282,95 @@ def build_table_destand(df):
     return "\n".join(lines)
 
 
+ALIGN_SETTINGS = ["luni", "diverse", "para", "vanilla"]
+# (csv column, header); recall@k = standard form or variant, std_recall@k = standard only
+ALIGN_COLS = [
+    ("recall@1", r"R\textsubscript{any}@1"),
+    ("recall@10", r"R\textsubscript{any}@10"),
+    ("std_recall@1", r"R\textsubscript{std}@1"),
+    ("std_recall@10", r"R\textsubscript{std}@10"),
+]
+
+
+def build_table_alignment(df, carrier="mean"):
+    df = df[df["carrier"] == carrier].set_index("model")
+    models = [f"encoder_{g}_{s}" for g in ["mini", "base"] for s in ALIGN_SETTINGS]
+    minmax = {c: (df.loc[models, c].min(), df.loc[models, c].max()) for c, _ in ALIGN_COLS}
+
+    def cell(model, col):
+        val = df.loc[model, col]
+        color = lerp_color(val, *minmax[col])
+        return f"\\cellcolor[HTML]{{{color}}}{val:.1f}"
+
+    lines = [
+        r"\begin{table}[ht]",
+        r"\scriptsize",
+        r"\begin{tabular}{p{6pt}l" + "r" * len(ALIGN_COLS) + "}",
+        r"\toprule",
+        r"\textbf{} & \textbf{Variant} & "
+        + " & ".join(f"\\textbf{{{h}}}" for _, h in ALIGN_COLS)
+        + r" \\",
+        r"\midrule",
+    ]
+    for i, group in enumerate(["mini", "base"]):
+        if i:
+            lines.append(r"\midrule")
+        lines.append(
+            f"\\multirow{{{len(ALIGN_SETTINGS)}}}{{*}}{{\\rotatebox{{90}}{{{GROUP_LABEL[group]}}}}}"
+        )
+        for setting in ALIGN_SETTINGS:
+            model = f"encoder_{group}_{setting}"
+            cells = " & ".join(cell(model, c) for c, _ in ALIGN_COLS)
+            lines.append(f" & {SETTING_MACRO[setting]} & {cells} \\\\")
+    lines += [
+        r"\bottomrule",
+        r"\end{tabular}",
+        r"\caption{Retrieval scores (in \%) for the variant embeddings. "
+        r"R\textsubscript{any}@1/R\textsubscript{any}@10 denote recall of the standard form "
+        r"\emph{or variant} in the top 1/10 results, R\textsubscript{std}@1/R\textsubscript{std}@10 "
+        r"denote recall of the standard form only.}\label{tab:word-alignment}",
+        r"\end{table}",
+    ]
+    return "\n".join(lines)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("csv_path", nargs="?", default="../results/sweep_summary.csv")
+    ap.add_argument("csv_path", nargs="?", default=None)
     ap.add_argument("-o", "--output", default=None)
     ap.add_argument(
         "--mode",
-        choices=["f1", "destand"],
+        choices=["f1", "destand", "alignment"],
         default="f1",
         help="f1: standard test F1 table (default). "
-        "destand: destandardised F1 + delta table.",
+        "destand: destandardised F1 + delta table. "
+        "alignment: word embedding alignment table from embedding_alignment.csv.",
+    )
+    ap.add_argument(
+        "--carrier",
+        default="mean",
+        help="alignment mode: carrier phrase row to report (default: mean over carriers).",
     )
     args = ap.parse_args()
 
-    output = args.output or (
-        "results_table.tex" if args.mode == "f1" else "results_table_destand.tex"
+    csv_path = args.csv_path or (
+        "../results/embedding_alignment.csv"
+        if args.mode == "alignment"
+        else "../results/sweep_summary.csv"
     )
+    output = args.output or {
+        "f1": "results_table.tex",
+        "destand": "results_table_destand.tex",
+        "alignment": "alignment_table.tex",
+    }[args.mode]
 
-    df = pd.read_csv(args.csv_path)
-    table = build_table_f1(df) if args.mode == "f1" else build_table_destand(df)
+    df = pd.read_csv(csv_path)
+    if args.mode == "f1":
+        table = build_table_f1(df)
+    elif args.mode == "destand":
+        table = build_table_destand(df)
+    else:
+        table = build_table_alignment(df, args.carrier)
 
     with open(output, "w") as f:
         f.write(table + "\n")
