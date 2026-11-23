@@ -1,7 +1,7 @@
 # Paper helpers
 
 Regenerate the paper's LaTeX tables: the results tables from [`../results/sweep_summary.csv`](../results/sweep_summary.csv) and the hyperparameter search space from the sweep templates in [`../finetuning/sweep_configs/templates/`](../finetuning/sweep_configs/templates/).
-Run from this folder (needs `pandas` and `PyYAML`, see [`../analysis/requirements.txt`](../analysis/requirements.txt)):
+Run from this folder (shared environment, [`../requirements.txt`](../requirements.txt)):
 
 ```bash
 cd paper_helpers

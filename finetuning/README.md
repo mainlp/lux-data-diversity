@@ -6,8 +6,7 @@ Hyperparameter sweeps (W&B grid search) over the ltzGLUE tasks, with 3 seeds per
 
 ```bash
 cd finetuning
-python -m venv .venv && source .venv/bin/activate   # Python 3.12
-pip install -r requirements.txt
+pip install -r ../requirements.txt   # shared environment, see ../README.md
 wandb login
 cp .env.example .env   # fill in your W&B entity and project, used by evaluate_best_sweep.py
 export FT_DATA_DIR=/path/to/finetuning-data

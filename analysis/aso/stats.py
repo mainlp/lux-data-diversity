@@ -16,7 +16,7 @@ from .naming import aso_order, order_tasks
 
 if tuple(int(x) for x in version("deepsig").split(".")[:3]) < (1, 2, 9):
     raise ImportError("deepsig >= 1.2.9 is required (earlier versions apply the Bonferroni "
-                      "correction incorrectly); pip install -r requirements.txt")
+                      "correction incorrectly); pip install -r ../requirements.txt")
 
 METRICS = ["standard_f1", "destandard_f1"]
 

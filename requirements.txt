@@ -1,0 +1,20 @@
+# Fine-tuning, analysis and paper_helpers (Python 3.12.3).
+# torch .. wandb: the versions used for the paper's fine-tuning runs.
+# Pretraining needs its own environment: see pretraining/requirements.txt.
+torch==2.9.1
+transformers==4.57.3
+accelerate==1.12.0
+tokenizers==0.22.1
+safetensors==0.7.0
+datasets==4.4.1
+scikit-learn==1.7.2
+seqeval==1.2.2
+numpy==2.3.5
+pandas==2.3.3
+PyYAML==6.0.3
+python-dotenv==1.2.1
+wandb==0.23.1
+# analysis
+deepsig==1.2.9
+matplotlib==3.10.9
+tqdm==4.67.1

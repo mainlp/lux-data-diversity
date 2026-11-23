@@ -94,7 +94,7 @@ pip install -r /path/to/lux-data-diversity/pretraining/requirements.txt
 pip install <flash-attn wheel URL from requirements.txt>
 ```
 
-`requirements.txt` pins the exact versions used for the runs. Composer's `[nlp]` extra is not used because it caps `transformers<4.54`, while the runs used `transformers==4.57.0`. That release has since been yanked on PyPI, but the exact pin still installs.
+`requirements.txt` pins the exact versions used for the runs. This is a separate environment from the top-level [`../requirements.txt`](../requirements.txt) (fine-tuning and analysis), whose `torch`, `numpy` and `wandb` versions Composer 0.32.1 does not allow. Composer's `[nlp]` extra is not used because it caps `transformers<4.54`, while the runs used `transformers==4.57.0`. That release has since been yanked on PyPI, but the exact pin still installs.
 
 The patch (`bert24.patch`):
 - disables passing `fsdp_config` to the Composer `Trainer` (removed in newer Composer),

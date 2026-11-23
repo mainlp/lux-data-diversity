@@ -5,7 +5,7 @@ Run everything from `analysis/`.
 
 ```bash
 cd analysis
-pip install -r requirements.txt
+pip install -r ../requirements.txt   # shared environment, see ../README.md
 ```
 
 By default the scripts read the paper's results in [`../results/`](../results/); to use your own sweeps, pass the CSVs written by the fine-tuning scripts instead.

@@ -11,6 +11,17 @@ The pipeline has three stages:
 
 The pretraining corpora are not released.
 
+## Setup
+
+Fine-tuning, analysis and the paper helpers share one environment (Python 3.12.3):
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Pretraining needs a separate environment for reproducibility: its framework (Composer) requires older `torch`, `numpy` and `wandb` versions than the fine-tuning runs used. See [`pretraining/README.md`](pretraining/README.md).
+
 ## License
 
 This repository is licensed under the [GNU General Public License v3.0](LICENSE).
