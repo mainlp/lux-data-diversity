@@ -2,7 +2,7 @@
 
 The pipeline has three stages:
 
-1. [`pretraining/`](pretraining/): tokenizers, encoder pretraining and conversion to Hugging Face format. The released models are [LUNI](https://huggingface.co/collections/instilux/luni) (`luni` setting) and [LTZ-E1](https://huggingface.co/collections/instilux/ltz-e1) (`ltz-e1` setting) (released as part of [ltzGLUE: Luxembourgish General Language Understanding Evaluation](https://aclanthology.org/2026.findings-acl.476/)).
+1. [`pretraining/`](pretraining/): tokenizers, encoder pretraining and conversion to Hugging Face format. The released models are [LUNI](https://huggingface.co/collections/instilux/luni) (`luni` setting) and [LTZ-E1](https://huggingface.co/collections/instilux/ltz-e1) (`ltz-e1` setting, released as part of [ltzGLUE: Luxembourgish General Language Understanding Evaluation](https://aclanthology.org/2026.findings-acl.476/)).
 2. [`finetuning/`](finetuning/): hyperparameter sweeps and evaluation on the ltzGLUE tasks.
 3. [`analysis/`](analysis/): significance tests (ASO), and the destandardisation, tokenizer and embedding-alignment analyses.
 
