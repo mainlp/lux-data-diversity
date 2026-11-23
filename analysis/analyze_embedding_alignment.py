@@ -42,12 +42,9 @@ torch.backends.cuda.matmul.allow_tf32 = True
 BATCH_SIZE = 256
 POOLING = "carrier_v1"  # part of the cache key; bump when embed() changes
 
-# "{}" marks the word. Embedding bare words instead makes the results depend on how
-# lines start in each pretraining corpus (one sample per line, so the first word of a
-# sample follows [CLS] directly, with or without a leading space depending on the
-# corpus). Every template therefore puts a space before the word, so it gets its
+# "{}" marks the word. Every template puts a space before the word, so it gets its
 # mid-sentence form (the byte-level BPE's leading-space token), and never puts the
-# word first, where "[CLS] <space>word" would reintroduce that dependence.
+# word first.
 CARRIERS = {
     "wuert": "Dat Wuert ass {}",
     "said": "Hien huet {} gesot",
