@@ -1,0 +1,9 @@
+% RQ 2, standard_f1, wins: 10 tasks, alpha=0.0008333 per pair = 0.005 per task / 6 model pairs, Bonferroni-corrected
+\vanilla-mini > \encname-mini: 1/10 (\pos)
+\vanilla-mini > \encname-base: 3/10 (\hc, \lab, \ic)
+\encname-mini > \encname-base: 2/10 (\hc, \ic)
+\vanilla-base > \vanilla-mini: 5/10 (\hc, \lab, \lam, \ner, \tc)
+\vanilla-base > \encname-mini: 6/10 (\hc, \lab, \lam, \ner, \tc, \pos)
+\vanilla-base > \encname-base: 6/10 (\hc, \lab, \lam, \tc, \ic, \pos)
+\encname-base > \vanilla-mini: 1/10 (\ner)
+\encname-base > \encname-mini: 2/10 (\ner, \pos)

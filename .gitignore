@@ -5,6 +5,9 @@
 *.jsonl
 *.json
 *.csv
+!results/sweep_per_seed.csv
+!results/sweep_summary.csv
+!results/sweep_hyperparams.csv
 *.tsv
 *.parquet
 *.arrow
@@ -30,6 +33,15 @@ outputs/
 sweep_ids/
 sweep_logs/
 finetuning/sweep_configs/*.yaml
+# analysis: caches and generated outputs
+.aso_cache/
+.cache/
+analysis/figs/
+*.tex
+# ASO outputs (analysis/significance.py paper), derived from results/sweep_per_seed.csv only
+!results/aso/*.csv
+!results/aso/*.txt
+!results/aso/*.tex
 
 # python / editors
 __pycache__/

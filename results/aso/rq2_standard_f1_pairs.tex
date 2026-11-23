@@ -1,0 +1,12 @@
+% RQ 2, standard_f1, pairs: 10 tasks, alpha=0.0008333 per pair = 0.005 per task / 6 model pairs, Bonferroni-corrected
+\begin{tabular}{ll|cc|cc|cc}
+ &  & \multicolumn{2}{c|}{\mini} & \multicolumn{2}{c|}{\base} & \multicolumn{2}{c}{} \\
+ &  & \vanilla & \encname & \vanilla & \encname & Wins & Losses \\
+\midrule
+\multirow{2}{*}{\mini} & \vanilla &  & \cellcolor[HTML]{EEF8F3}1/10 & \cellcolor[HTML]{FFFFFF}0/10 & \cellcolor[HTML]{CDEBDC}3/10 & \cellcolor[HTML]{E9F6EF}4/30 & \cellcolor[HTML]{79C9A1}6/30 \\
+ & \encname & \cellcolor[HTML]{FFFFFF}0/10 &  & \cellcolor[HTML]{FFFFFF}0/10 & \cellcolor[HTML]{DDF1E8}2/10 & \cellcolor[HTML]{F4FAF7}2/30 & \cellcolor[HTML]{89CFAD}9/30 \\
+\midrule
+\multirow{2}{*}{\base} & \vanilla & \cellcolor[HTML]{ABDDC4}5/10 & \cellcolor[HTML]{9AD6B9}6/10 &  & \cellcolor[HTML]{9AD6B9}6/10 & \cellcolor[HTML]{A0D8BD}\textbf{17/30} & \cellcolor[HTML]{57BB8A}\textbf{0/30} \\
+ & \encname & \cellcolor[HTML]{EEF8F3}1/10 & \cellcolor[HTML]{DDF1E8}2/10 & \cellcolor[HTML]{FFFFFF}0/10 &  & \cellcolor[HTML]{EEF8F3}3/30 & \cellcolor[HTML]{95D4B5}11/30 \\
+\bottomrule
+\end{tabular}
