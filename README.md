@@ -2,7 +2,7 @@
 
 The pipeline has three stages:
 
-1. [`pretraining/`](pretraining/): tokenizers, encoder pretraining and conversion to Hugging Face format. The released models are [LUNI](https://huggingface.co/collections/instilux/luni) (`luni` setting) and [LTZ-E1](https://huggingface.co/collections/instilux/ltz-e1) (`ltz-e1` setting).
+1. [`pretraining/`](pretraining/): tokenizers, encoder pretraining and conversion to Hugging Face format. The released models are [LUNI](https://huggingface.co/collections/instilux/luni) (`luni` setting) and [LTZ-E1](https://huggingface.co/collections/instilux/ltz-e1) (`ltz-e1` setting) (released as part of [ltzGLUE: Luxembourgish General Language Understanding Evaluation](https://aclanthology.org/2026.findings-acl.476/)).
 2. [`finetuning/`](finetuning/): hyperparameter sweeps and evaluation on the ltzGLUE tasks.
 3. [`analysis/`](analysis/): significance tests (ASO), and the destandardisation, tokenizer and embedding-alignment analyses.
 
@@ -27,3 +27,7 @@ Pretraining needs a separate environment for reproducibility: its framework (Com
 This repository is licensed under the [GNU General Public License v3.0](LICENSE).
 The fine-tuning code in [`finetuning/`](finetuning/) is derived from glux, which is licensed under GPL-3.0; the task modules in [`finetuning/tasks/`](finetuning/tasks/) build on code by Alistair Plum.
 Third-party code that is only referenced (bert24 via [`pretraining/bert24.patch`](pretraining/bert24.patch), the ltzGLUE data downloaded by [`finetuning/download_data.sh`](finetuning/download_data.sh)) is not included and remains under its own license.
+
+## Citation
+
+If you use this code or find it useful please cite (coming soon!)
