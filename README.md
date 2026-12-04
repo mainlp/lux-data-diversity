@@ -30,4 +30,14 @@ Third-party code that is only referenced (bert24 via [`pretraining/bert24.patch`
 
 ## Citation
 
-If you use this code or find it useful please cite (coming soon!)
+If you use this code or find it useful please cite (preprint for now, to be presented at EACL 2027):
+
+@misc{lutgen2026datadiversitymattersvaried,
+      title={Data Diversity Matters: How Varied Data Mixtures Lead to Robust Pretrained Language Models for Luxembourgish}, 
+      author={Anne-Marie Lutgen and Felicia Körner and Alistair Plum and Christoph Purschke and Barbara Plank},
+      year={2026},
+      eprint={2612.04461},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2612.04461}, 
+}
